@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Script Quiz">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Script Quiz</title>
+<style>
+:root{--bg:#14161c;--card:#1e212a;--card2:#272b36;--line:#2c3140;--tx:#eceef3;--mu:#9aa1b2;--ac:#f5b942;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#ffa94d;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#101217;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mu);padding:9px 0 11px;font-size:12px;font-family:inherit}
+nav button b{display:block;font-size:20px;font-weight:400;line-height:1.2}
+nav button.on{color:var(--ac)}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.btn{display:block;width:100%;text-align:left;background:var(--card2);color:var(--tx);border:2px solid transparent;border-radius:12px;padding:13px 14px;font:inherit;margin:8px 0;cursor:pointer}
+.btn.c{text-align:center}
+.btn.pri{background:var(--ac);color:#1a1300;font-weight:600;text-align:center}
+.btn.ok{border-color:var(--ok);background:#173a2c}
+.btn.bad{border-color:var(--bad);background:#3d1c1f}
+.btn.sel{border-color:var(--ac)}
+.btn.dim{opacity:.45}
+.btn[disabled]{opacity:.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{background:var(--card);border:0;color:var(--tx);border-radius:var(--r);padding:14px 12px;text-align:left;font:inherit;font-size:15px}
+.mode b{display:block;font-size:22px;margin-bottom:2px}
+.mode small{color:var(--mu);display:block;margin-top:3px;font-size:12px}
+.mode[disabled]{opacity:.4}
+.mu{color:var(--mu)}.sm{font-size:13px}
+.spk{font-weight:700;letter-spacing:.04em;font-size:13px;color:var(--ac)}
+.cue{border-left:3px solid var(--ac);padding:4px 0 4px 12px;margin:10px 0}
+.paren{color:var(--mu);font-style:italic;font-size:14px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#33384a;color:var(--mu);margin:0 6px 6px 0}
+.ai{background:#2b2540;color:#c9b8ff}
+.rv{background:#4a3417;color:var(--warn)}
+textarea{width:100%;min-height:130px;background:var(--card2);color:var(--tx);border:1px solid #3a3f4e;border-radius:12px;padding:12px;font:inherit}
+.w-ok{color:var(--ok)}.w-miss{color:var(--bad);text-decoration:underline;text-decoration-style:wavy}.w-x{color:var(--warn)}
+.bar{height:8px;background:#2a2e3a;border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.row{display:flex;gap:8px;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mu);gap:8px}
+.x{background:none;border:0;color:var(--mu);font:inherit;font-size:15px;padding:6px 0}
+.line{margin:14px 0}
+.act{color:var(--mu);font-size:14px;margin:14px 0}
+.cov{background:var(--card2);border-radius:8px;padding:8px 10px;color:var(--mu);cursor:pointer;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+label.chk{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+label.chk input{width:22px;height:22px;flex:none;accent-color:var(--ac)}
+select{background:var(--card2);color:var(--tx);border:1px solid #3a3f4e;border-radius:10px;padding:9px;font:inherit;max-width:100%}
+.big{font-size:26px;font-weight:700}
+.slot{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#1a1300;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.slot.e{background:#3a3f4e;color:var(--mu)}
+.it{display:flex;gap:10px;align-items:flex-start}
+.it>div{flex:1}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ac);margin:20px 4px 8px}
+.stats3{display:flex;text-align:center}.stats3>div{flex:1}
+.hint{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--mu)}
+a{color:var(--ac)}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">Script Quiz</h1></header>
+<main id="app"><p class="mu">Loading…</p></main>
+<nav id="nav">
+<button data-v="home"><b>🎬</b>Quiz</button>
+<button data-v="scenes"><b>📜</b>Scenes</button>
+<button data-v="stats"><b>📊</b>Progress</button>
+<button data-v="settings"><b>⚙️</b>Settings</button>
+</nav>
+<script>
+"use strict";
+const app=document.getElementById('app');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=n=>Math.floor(Math.random()*n);
+const pick=a=>a.length?a[R(a.length)]:undefined;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const safe=f=>{try{return f()}catch(e){console.error(e);return null}};
+
+/* ---------- storage ---------- */
+let KEY='sq_';
+const st={
+  get(k,d){try{const v=localStorage.getItem(KEY+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(e){return false}}
+};
+const DATA_KEY='sq_data';
+
+/* ---------- data ---------- */
+let D,S=[],DL=[],CH=[],MAIN=[],SEC=[];
+let cfg,missed,stats,sess=null,cur=null,lastId=null;
+
+const MODES={
+  finish:{n:'Finish the line',i:'💬',d:'Pick the next line'},
+  who:{n:'Who said it?',i:'🎭',d:'Match line to character'},
+  seq:{n:'Sequence',i:'🔢',d:'Order the next lines'},
+  recall:{n:'Text recall',i:'✍️',d:'Type the exact line'},
+  scenes:{n:'Scene order',i:'🎞️',d:'What happens next'},
+  plot:{n:'Plot & details',i:'🧠',d:'Story questions'}
+};
+
+function boot(){
+  let raw=null;try{raw=localStorage.getItem(DATA_KEY)}catch(e){}
+  if(raw){const ok=safe(()=>{init(JSON.parse(raw));return 1});if(ok)return}
+  vImport();
+}
+
+function validate(d){
+  if(!d||!Array.isArray(d.scenes)||!d.scenes.length)throw new Error('No scenes found in this file.');
+  if(!d.scenes.some(s=>(s.lines||[]).some(l=>l.c&&l.t)))throw new Error('No dialogue found in this file.');
+}
+
+function init(data){
+  validate(data);
+  D=data;S=D.scenes;DL=[];
+  KEY='sq_'+(D.title||'script').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'_';
+  document.getElementById('ttl').textContent=D.title||'Script Quiz';
+  document.title=(D.title||'Script')+' · Quiz';
+  S.forEach((sc,si)=>{sc.dl=[];(sc.lines||[]).forEach(ln=>{if(ln.c&&ln.t){const d={c:ln.c,t:ln.t,p:ln.p||'',si,k:sc.dl.length,id:DL.length};sc.dl.push(d);DL.push(d)}})});
+  const cnt={};DL.forEach(d=>cnt[d.c]=(cnt[d.c]||0)+1);
+  CH=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  MAIN=CH.filter(c=>cnt[c]>=5&&!/^VIKINGS?\b|#|CROWD|^TEENS$/.test(c));
+  if(MAIN.length<4)MAIN=CH.slice(0,Math.max(4,MAIN.length));
+  SEC=(D.sections&&D.sections.length)?D.sections:[{title:'All scenes',from:0,to:S.length-1}];
+  cfg=Object.assign({hints:true,scope:[],pass:85},st.get('cfg',{}));
+  cfg.scope=cfg.scope.filter(i=>i<S.length);
+  missed=st.get('missed',{});stats=st.get('stats',{});
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+  show('home');
+}
+const save=()=>{st.set('cfg',cfg);st.set('missed',missed);st.set('stats',stats)};
+
+/* ---------- import ---------- */
+function vImport(err){
+  document.getElementById('nav').style.display='none';
+  app.innerHTML=`<div class="card"><div class="big" style="margin-bottom:6px">🎬 Script Quiz</div>
+  <p>Import your script file to start. It's the <b>.json</b> file you saved separately, not one from this website.</p>
+  <p class="mu sm">The script stays on this device. Nothing is uploaded anywhere.</p>
+  ${err?`<p style="color:var(--bad)">${esc(err)}</p>`:''}
+  <label class="btn pri" style="display:block">📂 Choose script file<input type="file" id="fi" accept=".json,application/json,text/plain" style="display:none"></label></div>`;
+  $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);validate(d);
+      try{localStorage.setItem(DATA_KEY,JSON.stringify(d))}catch(x){throw new Error('Not enough storage space on this device.')}
+      document.getElementById('nav').style.display='';init(d)}catch(x){vImport('Couldn\'t read that file: '+x.message)}};
+    r.readAsText(f)};
+}
+
+/* ---------- text helpers ---------- */
+const tok=t=>String(t).replace(/--+|[—–…]/g,m=>m+' ').split(/\s+/).filter(Boolean);
+const normW=w=>w.toLowerCase().replace(/[’‘`]/g,"'").replace(/[^\p{L}\p{N}']/gu,'').replace(/^'+|'+$/g,'');
+const norm=t=>tok(t).map(normW).filter(Boolean);
+const nkey=t=>norm(t).join(' ');
+const firstLetters=t=>String(t).replace(/[\p{L}\p{N}]+(['’][\p{L}]+)?/gu,m=>m[0]);
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=new Array(n+1),c=new Array(n+1);for(let j=0;j<=n;j++)p[j]=j;for(let i=1;i<=m;i++){c[0]=i;const ai=a.charCodeAt(i-1);for(let j=1;j<=n;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(ai===b.charCodeAt(j-1)?0:1))}[p,c]=[c,p]}return p[n]}
+const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
+
+function grade(input,target){
+  const tw=tok(target).map(w=>({w,k:normW(w)}));
+  const tk=tw.filter(x=>x.k);
+  const iw=norm(input);
+  const m=tk.length,n=iw.length;
+  const eq=(x,y)=>x===y||(Math.max(x.length,y.length)>=4&&sim(x,y)>=.75);
+  const dp=Array.from({length:m+1},()=>new Uint16Array(n+1));
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)dp[i][j]=eq(tk[i-1].k,iw[j-1])?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
+  const hit=new Set(),used=new Set();let i=m,j=n;
+  while(i>0&&j>0){if(eq(tk[i-1].k,iw[j-1])&&dp[i][j]===dp[i-1][j-1]+1){hit.add(tk[i-1]);used.add(j-1);i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
+  const wordS=m?dp[m][n]/Math.max(m,n):1;
+  const charS=sim(tk.map(x=>x.k).join(' '),iw.join(' '));
+  const pct=n?Math.round(100*(0.6*wordS+0.4*charS)):0;
+  const html=tw.map(x=>!x.k?esc(x.w):`<span class="${hit.has(x)?'w-ok':'w-miss'}">${esc(x.w)}</span>`).join(' ');
+  return {pct,html,extras:iw.filter((_,k)=>!used.has(k))};
+}
+
+/* ---------- render helpers ---------- */
+const lineHTML=d=>`<div class="spk">${esc(d.c)}</div>${d.p?`<div class="paren">${esc(d.p)}</div>`:''}<div>${esc(d.t)}</div>`;
+const sceneTag=si=>`<span class="tag">Scene ${si+1} · ${esc(S[si].heading||'')}</span>`;
+const sceneShort=i=>`<div class="spk">${esc(S[i].heading||'Scene')}</div>${S[i].summary?`<div class="sm" style="margin-top:3px">${esc(S[i].summary)}</div>`:''}`;
+const secOf=i=>SEC.findIndex(s=>i>=s.from&&i<=s.to);
+
+/* ---------- scope ---------- */
+const inScope=si=>!cfg.scope.length||cfg.scope.includes(si);
+const scopeScenes=()=>{const a=S.map((_,i)=>i).filter(inScope);return a.length?a:S.map((_,i)=>i)};
+const scopeDL=()=>{const a=DL.filter(d=>inScope(d.si));return a.length?a:DL};
+function scopeLabel(){if(!cfg.scope.length)return 'Whole movie';const n=cfg.scope.length;
+  const secs=SEC.filter(s=>{for(let i=s.from;i<=s.to;i++)if(!cfg.scope.includes(i))return false;return true});
+  const covered=secs.reduce((a,s)=>a+s.to-s.from+1,0);
+  if(secs.length&&covered===n)return secs.map(s=>s.title).join(', ');
+  return n===1?`Scene ${cfg.scope[0]+1}`:`${n} scenes`}
+
+/* ---------- generators ---------- */
+function distractors(d,n){
+  const used=new Set([nkey(d.t)]),out=[];
+  const add=x=>{if(out.length>=n)return;const k=nkey(x.t);if(!k||used.has(k))return;used.add(k);out.push(x)};
+  const len=d.t.length;
+  shuffle(DL.filter(x=>x.c===d.c&&x.id!==d.id)).slice(0,6).forEach(x=>out.length<2&&add(x));
+  shuffle(shuffle(DL.filter(x=>x.id!==d.id)).sort((a,b)=>Math.abs(a.t.length-len)-Math.abs(b.t.length-len)).slice(0,30)).forEach(add);
+  shuffle(DL).forEach(add);
+  return out;
+}
+const cueHTML=d=>{const p=S[d.si].dl[d.k-1];return `<div class="cue">${p?lineHTML(p):'<div class="mu sm">Start of the scene</div>'}</div>`};
+
+function gFinish(gi){
+  const d=gi!=null?DL[gi]:pick(scopeDL());if(!d)return null;
+  const opts=distractors(d,3);if(!opts.length)return null;
+  const all=shuffle([d,...opts]);
+  return {id:'finish:'+d.id,mode:'finish',type:'mc',si:d.si,ctx:sceneTag(d.si)+cueHTML(d),
+    q:`What does <span class="spk">${esc(d.c)}</span> say next?`,opts:all.map(x=>esc(x.t)),ans:all.indexOf(d),explain:lineHTML(d)};
+}
+function gWho(gi){
+  let d;
+  if(gi!=null)d=DL[gi];else{const pool=scopeDL();d=pick(pool.filter(x=>norm(x.t).length>=4&&MAIN.includes(x.c)))||pick(pool)}
+  if(!d)return null;
+  const others=shuffle(MAIN.filter(c=>c!==d.c)).slice(0,3);if(!others.length)return null;
+  const all=shuffle([d.c,...others]);
+  return {id:'who:'+d.id,mode:'who',type:'mc',si:d.si,ctx:sceneTag(d.si)+`<div class="cue" style="font-size:18px">“${esc(d.t)}”</div>`,
+    q:'Who says this?',opts:all.map(esc),ans:all.indexOf(d.c),explain:cueHTML(d).replace('class="cue"','class="cue" style="opacity:.7"')+lineHTML(d)};
+}
+function gSeq(si,k){
+  if(si==null){const sc=scopeScenes().filter(i=>S[i].dl.length>=4);if(!sc.length)return null;si=pick(sc);k=R(S[si].dl.length-2)}
+  const sc=S[si];if(!sc)return null;const dl=sc.dl,corr=dl.slice(k,k+3);if(corr.length<3)return null;
+  const keys=new Set(corr.map(x=>nkey(x.t))),dec=[];
+  const add=x=>{if(dec.length>=2)return;const kk=nkey(x.t);if(keys.has(kk))return;keys.add(kk);dec.push(x)};
+  shuffle(dl.filter((x,i)=>i<k||i>=k+3)).forEach(add);shuffle(DL).forEach(add);
+  const items=shuffle([...corr,...dec]);
+  return {id:`seq:${si}:${k}`,mode:'seq',type:'seq',si,ctx:sceneTag(si)+`<div class="cue">${k?lineHTML(dl[k-1]):'<div class="mu sm">Start of the scene</div>'}</div>`,
+    q:`Tap the next ${corr.length} lines in order. ${dec.length?dec.length+' don’t belong.':''}`,items:items.map(lineHTML),order:corr.map(x=>items.indexOf(x)),explain:''};
+}
+function gRecall(gi){
+  let d;if(gi!=null)d=DL[gi];else{const pool=scopeDL();d=pick(pool.filter(x=>norm(x.t).length>=3))||pick(pool)}
+  if(!d)return null;
+  return {id:'recall:'+d.id,mode:'recall',type:'text',si:d.si,ctx:sceneTag(d.si)+cueHTML(d),
+    q:`Type <span class="spk">${esc(d.c)}</span>’s next line${d.p?` <span class="paren">${esc(d.p)}</span>`:''}`,target:d.t};
+}
+function gScene(kind,si){
+  const n=S.length;if(n<3)return null;
+  const sc=scopeScenes();
+  if(!kind)kind=(n>=4&&Math.random()<.5)?'o':'n';
+  if(kind==='n'){
+    if(si==null){si=pick(sc.filter(i=>i<n-1));if(si==null)si=R(n-1)}
+    if(si>=n-1)return null;
+    const nx=si+1,others=shuffle([...Array(n).keys()].filter(i=>i!==nx&&i!==si&&Math.abs(i-si)>1)).slice(0,3);
+    const all=shuffle([nx,...others]);
+    return {id:`scenes:n:${si}`,mode:'scenes',type:'mc',si:nx,ctx:`<span class="tag">Scene ${si+1}</span><span class="tag ai">AI summary</span><div class="cue">${sceneShort(si)}</div>`,
+      q:'Which scene comes right after this one?',opts:all.map(sceneShort),ans:all.indexOf(nx),explain:`<span class="tag">Scene ${nx+1}</span>`};
+  }
+  if(si==null){si=pick(sc.filter(i=>i<=n-4));if(si==null)si=R(n-3)}
+  if(si>n-4)return null;
+  const ids=[si,si+1,si+2,si+3],items=shuffle(ids);
+  return {id:`scenes:o:${si}`,mode:'scenes',type:'seq',si,ctx:'<span class="tag ai">AI summaries</span>',
+    q:'Put these 4 back-to-back scenes in order.',items:items.map(sceneShort),order:ids.map(i=>items.indexOf(i)),explain:''};
+}
+function gPlot(si,qi){
+  if(si==null){const all=[];scopeScenes().forEach(i=>(S[i].questions||[]).forEach((_,j)=>all.push([i,j])));
+    if(!all.length)S.forEach((s,i)=>(s.questions||[]).forEach((_,j)=>all.push([i,j])));
+    if(!all.length)return null;[si,qi]=pick(all)}
+  const Q=(S[si]&&S[si].questions||[])[qi];if(!Q)return null;
+  const sh=shuffle(Q.options.map((o,i)=>({o,i})));
+  return {id:`plot:${si}:${qi}`,mode:'plot',type:'mc',si,ctx:sceneTag(si)+'<span class="tag ai">AI-written question</span>',
+    q:esc(Q.q),opts:sh.map(x=>esc(x.o)),ans:sh.findIndex(x=>x.i===Q.answer),explain:Q.why?esc(Q.why):''};
+}
+const GEN={finish:()=>gFinish(),who:()=>gWho(),seq:()=>gSeq(),recall:()=>gRecall(),scenes:()=>gScene(),plot:()=>gPlot()};
+function byId(id){const p=id.split(':');switch(p[0]){
+  case'finish':return gFinish(+p[1]);case'who':return gWho(+p[1]);case'recall':return gRecall(+p[1]);
+  case'seq':return gSeq(+p[1],+p[2]);case'scenes':return gScene(p[1],+p[2]);case'plot':return gPlot(+p[1],+p[2])}return null}
+function avail(){const a=['finish','recall'];if(MAIN.length>=2)a.splice(1,0,'who');if(S.some(s=>s.dl.length>=4))a.push('seq');if(S.length>=4)a.push('scenes');if(S.some(s=>(s.questions||[]).length))a.push('plot');return a}
+
+function makeQ(mode){
+  if(mode==='missed'){
+    const ids=Object.keys(missed);if(!ids.length)return null;
+    ids.sort((a,b)=>missed[a].n-missed[b].n||missed[a].t-missed[b].t);
+    const id=ids[R(Math.ceil(ids.length/2))];
+    const q=safe(()=>byId(id));if(!q){delete missed[id];save();return null}
+    q.review=1;return q;
+  }
+  if(mode==='mix')mode=pick(avail());
+  const mine=Object.keys(missed).filter(id=>id.startsWith(mode+':'));
+  if(mine.length&&Math.random()<.25){const q=safe(()=>byId(pick(mine)));if(q){q.review=1;return q}}
+  return safe(GEN[mode]);
+}
+
+/* ---------- views ---------- */
+function show(v){
+  sess=v==='quiz'?sess:null;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  window.scrollTo(0,0);
+  ({home:vHome,scenes:vScenes,stats:vStats,settings:vSettings})[v]();
+}
+
+function vHome(note){
+  const miss=Object.keys(missed).length,av=avail();
+  let h=note||'';
+  h+=`<div class="card"><div class="stats3"><div><div class="big">${DL.length}</div><div class="mu sm">lines</div></div><div><div class="big">${S.length}</div><div class="mu sm">scenes</div></div><div><div class="big">${CH.length}</div><div class="mu sm">speakers</div></div></div>
+  <div class="mu sm" style="margin-top:12px;text-align:center">Quizzing on: <b style="color:var(--tx)">${esc(scopeLabel())}</b> · <a href="#" id="chs">change</a></div></div>
+  <button class="btn pri" data-m="mix">🔀 Shuffle all modes</button>
+  <button class="btn" data-m="missed" ${miss?'':'disabled'}>🔁 Review missed <span class="mu">(${miss})</span></button>
+  <div class="grid" style="margin-top:12px">`;
+  for(const m in MODES){const s=stats[m],ok=av.includes(m);
+    h+=`<button class="mode" data-m="${m}" ${ok?'':'disabled'}><b>${MODES[m].i}</b>${MODES[m].n}<small>${s&&s.t?Math.round(100*s.r/s.t)+'% of '+s.t:MODES[m].d}</small></button>`}
+  h+='</div>';
+  app.innerHTML=h;
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));
+  $('#chs').onclick=e=>{e.preventDefault();show('settings')};
+}
+
+function start(m){sess={mode:m,done:0,right:0,streak:0};document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='home'));next()}
+function next(){
+  if(!sess)return show('home');
+  let q=null;
+  for(let i=0;i<15;i++){const c=makeQ(sess.mode);if(c&&(c.id!==lastId||i>10)){q=c;break}}
+  if(!q){
+    app.innerHTML=`<div class="card"><div class="big">${sess.mode==='missed'?'🎉 Missed pile is empty':'Nothing to quiz here'}</div><p class="mu">${sess.mode==='missed'?'Everything you missed has been answered right twice.':'Try widening the scenes you’re quizzing on in Settings.'}</p></div><button class="btn pri" id="bk">Back</button>`;
+    $('#bk').onclick=()=>endSess();return}
+  cur=q;lastId=q.id;renderQ(q);window.scrollTo(0,0);
+}
+function endSess(){const s=sess;sess=null;show('home');
+  if(s&&s.done)vHome(`<div class="card">Last session: <b>${s.right}/${s.done}</b> correct (${Math.round(100*s.right/s.done)}%)</div>`)}
+
+function renderQ(q){
+  const M=MODES[q.mode];
+  app.innerHTML=`<div class="top"><button class="x" id="end">✕ End</button><span>${sess.mode==='mix'?'🔀 ':''}${M.i} ${M.n}</span><span>${sess.right}/${sess.done}${sess.streak>=3?' 🔥'+sess.streak:''}</span></div>
+  <div class="card">${q.review?'<span class="tag rv">From missed pile</span>':''}${q.ctx||''}<div style="margin-top:10px"><b>${q.q}</b></div></div><div id="qb"></div><div id="fb"></div>`;
+  $('#end').onclick=endSess;
+  ({mc:rMC,seq:rSeq,text:rText})[q.type](q,$('#qb'));
+}
+function rMC(q,el){
+  el.innerHTML=q.opts.map((o,i)=>`<button class="btn" data-i="${i}">${o}</button>`).join('');
+  const bs=[...el.querySelectorAll('button')];
+  bs.forEach(b=>b.onclick=()=>{if(q.done)return;q.done=1;const i=+b.dataset.i,ok=i===q.ans;
+    bs.forEach((x,j)=>x.classList.add(j===q.ans?'ok':x===b?'bad':'dim'));done(q,ok,'')});
+}
+function rSeq(q,el){
+  const ch=[],need=q.order.length;
+  const draw=()=>{
+    el.innerHTML=q.items.map((o,i)=>{const p=ch.indexOf(i);return `<button class="btn ${p>=0?'sel':''}" data-i="${i}"><div class="it"><span class="slot ${p>=0?'':'e'}">${p>=0?p+1:''}</span><div>${o}</div></div></button>`}).join('')
+      +`<button class="btn pri" id="sub" ${ch.length===need?'':'disabled'}>Check order (${ch.length}/${need})</button>${ch.length?'<button class="btn c" id="clr">Clear</button>':''}`;
+    el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,p=ch.indexOf(i);if(p>=0)ch.splice(p,1);else if(ch.length<need)ch.push(i);draw()});
+    if($('#clr'))$('#clr').onclick=()=>{ch.length=0;draw()};
+    $('#sub').onclick=()=>{if(ch.length!==need)return;let n=0;ch.forEach((x,k)=>{if(x===q.order[k])n++});
+      el.innerHTML=q.items.map((o,i)=>{const p=ch.indexOf(i),w=q.order.indexOf(i);const cls=p<0?'dim':(p===w?'ok':'bad');
+        return `<div class="btn ${cls}"><div class="it"><span class="slot ${w<0?'e':''}">${w>=0?w+1:'✕'}</span><div>${o}${p>=0&&p!==w?`<div class="sm" style="color:var(--bad);margin-top:4px">You put this #${p+1}${w<0?', but it doesn’t belong':''}</div>`:''}</div></div></div>`}).join('');
+      done(q,n===need,`<div class="mu">${n}/${need} in the right spot. Numbers show the correct order.</div>`)};
+  };draw();
+}
+function rText(q,el){
+  el.innerHTML=`<textarea id="ta" placeholder="Type the line from memory…" autocapitalize="sentences" autocorrect="off" spellcheck="false"></textarea>
+  ${cfg.hints?`<button class="btn" id="hb">💡 Show first-letter hint</button><div id="hint" class="cue hint" style="display:none"></div>`:''}
+  <button class="btn pri" id="chk">Check</button><button class="btn c" id="idk">I don’t know, show me</button>`;
+  if(cfg.hints)$('#hb').onclick=()=>{q.hinted=1;const h=$('#hint');h.textContent=firstLetters(q.target);h.style.display='block';$('#hb').remove()};
+  const go=give=>{const v=give?'':$('#ta').value.trim();const g=grade(v,q.target),ok=g.pct>=cfg.pass;
+    $('#ta').disabled=true;['#chk','#idk','#hb'].forEach(s=>{const e=$(s);if(e)e.remove()});
+    done(q,ok,`<div class="row" style="justify-content:space-between"><span class="big">${g.pct}%</span><span class="mu sm">pass mark ${cfg.pass}%${q.hinted?' · hint used':''}</span></div><div class="bar"><i style="width:${g.pct}%"></i></div>
+      <div class="mu sm" style="margin-top:10px">Exact line (<span class="w-ok">green</span> = got it, <span class="w-miss">red</span> = missed):</div><div style="margin:6px 0 0;font-size:17px">${g.html}</div>
+      ${g.extras.length?`<div class="sm" style="margin-top:8px"><span class="w-x">Extra or wrong words:</span> ${esc(g.extras.join(' '))}</div>`:''}`)};
+  $('#chk').onclick=()=>go(false);$('#idk').onclick=()=>go(true);
+}
+function record(q,ok){
+  const s=stats[q.mode]||(stats[q.mode]={r:0,t:0});s.t++;if(ok)s.r++;
+  const sk='sc'+q.si;if(q.si!=null){const t=stats[sk]||(stats[sk]={r:0,t:0});t.t++;if(ok)t.r++}
+  if(!ok)missed[q.id]={n:0,t:Date.now()};
+  else if(missed[q.id]){missed[q.id].n++;if(missed[q.id].n>=2)delete missed[q.id]}
+  sess.done++;if(ok){sess.right++;sess.streak++}else sess.streak=0;
+  save();
+}
+function done(q,ok,extra){
+  const wasMissed=!!missed[q.id];record(q,ok);const cleared=ok&&wasMissed&&!missed[q.id];
+  $('#fb').innerHTML=`<div class="card"><div style="font-weight:700;font-size:20px;color:var(${ok?'--ok':'--bad'})">${ok?'✓ Correct':'✗ Not quite'}<span class="mu sm" style="font-weight:400">${!ok?' · added to missed pile':cleared?' · cleared from missed pile':''}</span></div>
+    ${extra?`<div style="margin-top:8px">${extra}</div>`:''}${q.explain?`<div class="cue">${q.explain}</div>`:''}</div>
+    <button class="btn pri" id="nx">Next →</button>${q.si!=null?'<button class="btn c" id="vs">📜 See it in the script</button>':''}`;
+  $('#nx').onclick=next;if(q.si!=null)$('#vs').onclick=()=>vScene(q.si,true);
+  setTimeout(()=>{const n=$('#nx');if(n)n.scrollIntoView({behavior:'smooth',block:'center'})},50);
+}
+
+/* ---------- scenes ---------- */
+function vScenes(){
+  let h=`<div class="card sm"><span class="tag ai">AI</span>${esc(D.disclaimer||'Scene summaries are AI-generated and may contain mistakes. The script text is the source of truth.')}</div>`;
+  SEC.forEach(sec=>{
+    h+=`<div class="sec">${esc(sec.title)} <span class="mu">· scenes ${sec.from+1}${sec.to>sec.from?'–'+(sec.to+1):''}</span></div>`;
+    for(let i=sec.from;i<=sec.to&&i<S.length;i++){const sc=S[i],chars=[...new Set(sc.dl.map(d=>d.c))].slice(0,5);const s=stats['sc'+i];
+      h+=`<div class="card" data-s="${i}" style="cursor:pointer"><div class="mu sm">Scene ${i+1} · ${sc.dl.length} lines${s&&s.t?` · ${Math.round(100*s.r/s.t)}% right`:''}</div>
+      <div class="spk" style="margin:4px 0">${esc(sc.heading||'')}</div>${sc.summary?`<div class="sm">${esc(sc.summary)}</div>`:''}
+      ${chars.length?`<div class="mu" style="font-size:12px;margin-top:6px">${chars.map(esc).join(' · ')}</div>`:''}</div>`}
+  });
+  app.innerHTML=h;
+  app.querySelectorAll('[data-s]').forEach(c=>c.onclick=()=>vScene(+c.dataset.s,false));
+}
+let coverMode='off';
+function vScene(si,fromQuiz){
+  const sc=S[si];if(!sc)return;
+  if(!fromQuiz)document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='scenes'));
+  const chars=[...new Set(sc.dl.map(d=>d.c))];
+  if(coverMode!=='off'&&coverMode!=='all'&&!chars.includes(coverMode))coverMode='off';
+  let h=`<div class="top"><button class="x" id="bk">${fromQuiz?'← Back to quiz':'← All scenes'}</button><span>Scene ${si+1} of ${S.length}</span></div>
+  <div class="card"><div class="spk">${esc(sc.heading||'')}</div>
+  ${sc.summary?`<div class="cue sm"><span class="tag ai">AI summary</span><br>${esc(sc.summary)}</div><div class="mu" style="font-size:11px">AI-generated and may be wrong. The script below is the source.</div>`:''}
+  <div class="row" style="margin-top:12px"><select id="cv" style="flex:1"><option value="off">Show all lines</option><option value="all">Cover all dialogue</option>${chars.map(c=>`<option value="${esc(c)}">Cover ${esc(c)}</option>`).join('')}</select>
+  <button class="btn c" id="qs" style="margin:0;flex:1">Quiz this scene</button></div></div><div class="card">`;
+  (sc.lines||[]).forEach((ln,k)=>{
+    if(ln.a)h+=`<div class="act">${esc(ln.a)}</div>`;
+    else if(ln.c){const hide=coverMode==='all'||coverMode===ln.c;
+      h+=`<div class="line"><div class="spk">${esc(ln.c)}${ln.x?` <span class="mu">(${esc(ln.x)})</span>`:''}</div>${ln.p?`<div class="paren">${esc(ln.p)}</div>`:''}${hide?`<div class="cov" data-k="${k}">${cfg.hints?esc(firstLetters(ln.t)):'Tap to reveal'}</div>`:`<div>${esc(ln.t)}</div>`}</div>`}
+  });
+  h+=`</div><div class="row">${si>0?'<button class="btn c" id="pv">← Prev</button>':'<span style="flex:1"></span>'}${si<S.length-1?'<button class="btn c" id="nv">Next →</button>':'<span style="flex:1"></span>'}</div>`;
+  app.innerHTML=h;
+  if(coverMode!=='off'||!fromQuiz)window.scrollTo(0,0);
+  const cv=$('#cv');cv.value=coverMode;cv.onchange=()=>{coverMode=cv.value;vScene(si,fromQuiz)};
+  app.querySelectorAll('.cov').forEach(c=>c.onclick=()=>{const t=sc.lines[+c.dataset.k].t;
+    if(c.dataset.open){c.innerHTML=cfg.hints?esc(firstLetters(t)):'Tap to reveal';delete c.dataset.open;c.className='cov'}
+    else{c.textContent=t;c.dataset.open=1;c.className='cov';c.style.fontFamily='inherit';c.style.color='var(--tx)'}});
+  $('#bk').onclick=()=>fromQuiz&&sess?next():show('scenes');
+  $('#qs').onclick=()=>{cfg.scope=[si];save();start('mix')};
+  if($('#pv'))$('#pv').onclick=()=>{vScene(si-1,fromQuiz);window.scrollTo(0,0)};
+  if($('#nv'))$('#nv').onclick=()=>{vScene(si+1,fromQuiz);window.scrollTo(0,0)};
+  window.scrollTo(0,0);
+}
+
+/* ---------- stats ---------- */
+function vStats(){
+  let r=0,t=0;for(const m in MODES){const s=stats[m];if(s){r+=s.r;t+=s.t}}
+  let h=`<div class="card"><div class="stats3"><div><div class="big">${t}</div><div class="mu sm">answered</div></div><div><div class="big">${t?Math.round(100*r/t)+'%':'–'}</div><div class="mu sm">accuracy</div></div><div><div class="big">${Object.keys(missed).length}</div><div class="mu sm">to review</div></div></div></div><div class="card">`;
+  for(const m in MODES){const s=stats[m]||{r:0,t:0},p=s.t?Math.round(100*s.r/s.t):0;
+    h+=`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${MODES[m].i} ${MODES[m].n}</span><span class="mu sm">${s.t?p+'% · '+s.r+'/'+s.t:'not tried'}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`}
+  h+='</div>';
+  const secRows=SEC.map(sec=>{let rr=0,tt=0;for(let i=sec.from;i<=sec.to;i++){const s=stats['sc'+i];if(s){rr+=s.r;tt+=s.t}}return {sec,rr,tt}});
+  if(secRows.some(x=>x.tt)){h+='<div class="card"><b>By section</b>';secRows.forEach(({sec,rr,tt})=>{const p=tt?Math.round(100*rr/tt):0;
+    h+=`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span class="sm">${esc(sec.title)}</span><span class="mu sm">${tt?p+'%':'–'}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`});h+='</div>'}
+  h+=`<button class="btn c" id="rs">Reset progress</button>`;
+  app.innerHTML=h;
+  const rs=$('#rs');rs.onclick=()=>{if(!rs.dataset.c){rs.dataset.c=1;rs.textContent='Tap again to erase all progress';rs.style.color='var(--bad)';return}
+    stats={};missed={};save();vStats()};
+}
+
+/* ---------- settings ---------- */
+function vSettings(){
+  let h=`<div class="card"><label class="chk"><input type="checkbox" id="hn" ${cfg.hints?'checked':''}><span>First-letter hints<br><span class="mu sm">In text recall and covered lines</span></span></label>
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span>Text recall pass mark</span><select id="ps">${[60,70,75,80,85,90,95,100].map(v=>`<option value="${v}" ${v==cfg.pass?'selected':''}>${v}%</option>`).join('')}</select></div></div>
+  <div class="card"><b>What to quiz on</b><div class="mu sm">Nothing checked = whole movie. Right now: ${esc(scopeLabel())}</div>
+  <button class="btn c" id="sa">Whole movie</button>`;
+  SEC.forEach((sec,k)=>{const ids=[];for(let i=sec.from;i<=sec.to;i++)ids.push(i);const all=ids.every(i=>cfg.scope.includes(i)),some=ids.some(i=>cfg.scope.includes(i));
+    h+=`<label class="chk" style="font-weight:600"><input type="checkbox" data-sec="${k}" ${all?'checked':''}><span>${esc(sec.title)} <span class="mu sm">(${ids.length})</span></span></label>`;
+    if(ids.length>1)h+=`<details ${some&&!all?'open':''} style="margin-left:34px"><summary class="mu sm" style="padding:6px 0">Pick scenes</summary>${ids.map(i=>`<label class="chk"><input type="checkbox" data-s="${i}" ${cfg.scope.includes(i)?'checked':''}><span class="sm"><span class="mu">${i+1}.</span> ${esc(S[i].heading||'')}</span></label>`).join('')}</details>`});
+  h+=`</div><div class="card"><b>Script</b><div class="mu sm" style="margin:4px 0 8px">${esc(D.title||'')}${D.subtitle?' · '+esc(D.subtitle):''}</div>
+  <label class="btn c">Import a different script<input type="file" id="fi" accept=".json,application/json,text/plain" style="display:none"></label>
+  <div class="mu sm">Your script and progress are saved on this device only.</div></div>`;
+  app.innerHTML=h;
+  $('#hn').onchange=e=>{cfg.hints=e.target.checked;save()};
+  $('#ps').onchange=e=>{cfg.pass=+e.target.value;save()};
+  $('#sa').onclick=()=>{cfg.scope=[];save();vSettings()};
+  app.querySelectorAll('[data-sec]').forEach(c=>c.onchange=()=>{const sec=SEC[+c.dataset.sec];const set=new Set(cfg.scope);
+    for(let i=sec.from;i<=sec.to;i++)c.checked?set.add(i):set.delete(i);cfg.scope=[...set].sort((a,b)=>a-b);save();vSettings()});
+  app.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{const i=+c.dataset.s;const set=new Set(cfg.scope);c.checked?set.add(i):set.delete(i);cfg.scope=[...set].sort((a,b)=>a-b);save();vSettings()});
+  $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);validate(d);localStorage.setItem(DATA_KEY,JSON.stringify(d));init(d)}catch(x){alertCard('Couldn’t import: '+x.message)}};r.readAsText(f)};
+}
+function alertCard(msg){app.insertAdjacentHTML('afterbegin',`<div class="card" style="color:var(--bad)">${esc(msg)}</div>`);window.scrollTo(0,0)}
+
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+boot();
+</script>
+</body>
+</html>
